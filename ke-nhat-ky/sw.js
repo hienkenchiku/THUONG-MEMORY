@@ -1,6 +1,6 @@
 // sw.js — cho phép mở Kệ Nhật Ký khi không có mạng.
 // Khi sửa mã nguồn và đưa lên lại, tăng số phiên bản dưới đây để máy người dùng nhận bản mới.
-const VERSION = 'ke-nhat-ky-v2';
+const VERSION = 'ke-nhat-ky-v3';
 const FONTS = 'fonts-v2';
 const ASSETS = [
   './',

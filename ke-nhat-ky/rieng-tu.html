@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2a221b">
+  <script>
+    // Theo giao diện sáng / tối người dùng đã chọn trong ứng dụng
+    (function () {
+      try {
+        var p = localStorage.getItem('nk_theme') || 'auto';
+        var d = p === 'dark' || (p === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', d ? '#15110d' : '#2a221b');
+      } catch (e) { /* */ }
+    })();
+  </script>
+  <title>Chính sách quyền riêng tư — Kệ Nhật Ký</title>
+  <meta name="description" content="Kệ Nhật Ký lưu nhật ký ở đâu, dùng quyền Google Drive thế nào, và cách xóa dữ liệu.">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ui: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --display: 'Playfair Display', Georgia, serif;
+      --wall: #ebe5da; --ink: #29221b; --ink-2: #5b4f43; --ink-3: #85776a;
+      --surface: #fbf9f5; --line: rgba(64, 48, 32, .11); --accent: #35594d;
+      --brand: #dcbb78; --brand-soft: rgba(220, 187, 120, .16);
+      --bar: #2a221b; --bar-ink: #f1e7d6;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --wall: #1b1612; --ink: #efe6d7; --ink-2: #c6b8a4; --ink-3: #978a77;
+      --surface: #241e19; --line: rgba(255, 236, 210, .08); --accent: #dcb873;
+      --brand-soft: rgba(220, 187, 120, .1);
+      --bar: #15110d;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--wall); color: var(--ink); font: 16px/1.7 var(--ui); }
+    /* Thanh trên luôn sẫm: bản cài trên iPhone có thanh trạng thái chữ trắng nằm đè lên */
+    header { position: sticky; top: 0; z-index: 1; background: var(--bar); color: var(--bar-ink);
+      padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+    header a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px;
+      color: inherit; text-decoration: none; font-weight: 500; }
+    header svg { width: 20px; height: 20px; }
+    main { max-width: 720px; margin: 0 auto;
+      padding: 24px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(16px, env(safe-area-inset-left)); }
+    article { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 28px; }
+    h1 { font: 600 30px/1.25 var(--display); margin: 0 0 4px; }
+    h2 { font: 600 20px/1.35 var(--display); margin: 30px 0 6px; }
+    .meta { margin: 0 0 20px; color: var(--ink-3); font-size: 14px; }
+    .lead { margin: 0; padding: 14px 16px; border-left: 3px solid var(--brand); border-radius: 0 10px 10px 0;
+      background: var(--brand-soft); color: var(--ink); font-size: 17px; }
+    p, li { color: var(--ink-2); }
+    ul { margin: 6px 0; padding-left: 22px; }
+    li { margin: 6px 0; }
+    li::marker { color: var(--ink-3); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    strong { color: var(--ink); font-weight: 600; }
+    code { padding: 1px 6px; border-radius: 5px; background: rgba(127, 127, 127, .14); font-size: .92em; overflow-wrap: anywhere; }
+    footer { margin-top: 22px; text-align: center; color: var(--ink-3); font-size: 14px; }
+    @media (max-width: 520px) {
+      article { padding: 22px 18px; border-radius: 14px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Về Kệ Nhật Ký</a>
+  </header>
+  <main>
+    <article>
+      <h1>Chính sách quyền riêng tư</h1>
+      <p class="meta">Kệ Nhật Ký · Cập nhật ngày 16/12/2026</p>
+      <p class="lead">Kệ Nhật Ký không có máy chủ riêng. Nhật ký của bạn chỉ nằm trên máy của bạn và, nếu bạn bật đồng bộ,
+        trong Google Drive của chính bạn. Ứng dụng không thu thập, không bán và không chia sẻ dữ liệu của bạn với ai.</p>
+
+      <h2>1. Dữ liệu lưu trên máy của bạn</h2>
+      <ul>
+        <li>Sách, trang nhật ký, thơ, ảnh và âm thanh được lưu trong bộ nhớ của trình duyệt trên máy này (IndexedDB).</li>
+        <li>Micro chỉ được dùng khi bạn bấm ghi âm. Ảnh chỉ lấy từ những tệp bạn tự chọn.</li>
+        <li>Vài thiết lập nhỏ cũng nằm trên máy này: giao diện sáng / tối, bật hay tắt tự đồng bộ, email tài khoản Google
+          đã kết nối và mã truy cập Google Drive tạm thời.</li>
+        <li>Nếu bạn đặt mã PIN, máy chỉ lưu bản băm của mã (SHA-256 có muối), không lưu chính mã PIN.</li>
+        <li>Tệp sao lưu bạn xuất ra nằm ở nơi bạn chọn; ứng dụng không gửi nó đi đâu.</li>
+      </ul>
+
+      <h2>2. Đồng bộ Google Drive (tùy chọn)</h2>
+      <p>Chỉ khi bạn chọn kết nối Google Drive:</p>
+      <ul>
+        <li>Ứng dụng xin quyền hẹp nhất của Google Drive là <code>drive.file</code>: chỉ thấy và quản lý các tệp do chính
+          ứng dụng tạo ra, <strong>không đọc được bất kỳ tệp nào khác</strong> trong Drive của bạn.</li>
+        <li>Trong Drive, ứng dụng tạo thư mục <strong>Kệ Nhật Ký</strong>, gồm tệp <code>ke-nhat-ky-du-lieu.json</code>
+          (sách và các trang viết) và thư mục <strong>Ảnh và âm thanh</strong>. Ảnh hay âm thanh không còn trang nào dùng
+          sẽ được chuyển vào Thùng rác của Drive.</li>
+        <li>Ứng dụng đọc địa chỉ email (và tên hiển thị) của tài khoản Google để cho bạn biết đang kết nối tài khoản nào và
+          điền sẵn khi đăng nhập lại. Chỉ địa chỉ email được lưu, và chỉ trên máy này.</li>
+        <li>Bạn đăng nhập trên trang của Google; ứng dụng không bao giờ thấy mật khẩu của bạn. Mã truy cập Google cấp có
+          hiệu lực khoảng 1 giờ và chỉ lưu trên máy này.</li>
+        <li>Dữ liệu đi thẳng từ trình duyệt của bạn tới Google Drive qua kết nối mã hóa (HTTPS), không qua máy chủ trung gian nào.</li>
+      </ul>
+
+      <h2>3. Sử dụng có giới hạn dữ liệu từ Google</h2>
+      <p>Việc Kệ Nhật Ký sử dụng và chuyển thông tin nhận được từ Google API sang bất kỳ ứng dụng nào khác tuân thủ
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Chính sách dữ liệu người dùng của Google API Services</a>,
+        bao gồm các yêu cầu về Sử dụng có giới hạn (Limited Use). Dữ liệu từ Google chỉ dùng để lưu và đồng bộ nhật ký
+        cho chính bạn: không chuyển cho người khác, không dùng cho quảng cáo, và không có ai đọc.</p>
+
+      <h2>4. Bên thứ ba</h2>
+      <ul>
+        <li><strong>GitHub Pages</strong> lưu trữ các tệp của ứng dụng. Như mọi trang web, GitHub có thể ghi nhận thông tin
+          kỹ thuật như địa chỉ IP (xem <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">tuyên bố quyền riêng tư của GitHub</a>).</li>
+        <li><strong>Google Fonts</strong> cung cấp phông chữ, nên Google có thể nhận địa chỉ IP và thông tin trình duyệt khi tải phông.</li>
+        <li><strong>Google Drive</strong>, nếu bạn bật đồng bộ, lưu dữ liệu theo
+          <a href="https://policies.google.com/privacy">Chính sách quyền riêng tư của Google</a>.</li>
+        <li>Ứng dụng không có quảng cáo, không dùng công cụ thống kê hay theo dõi, và không đặt cookie.</li>
+      </ul>
+
+      <h2>5. Xóa dữ liệu và thu hồi quyền</h2>
+      <ul>
+        <li>Thu hồi quyền truy cập Drive: vào <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>,
+          chọn <strong>Kệ Nhật Ký</strong> rồi xóa kết nối.</li>
+        <li>Xóa dữ liệu trên Drive: xóa thư mục <strong>Kệ Nhật Ký</strong> trong Google Drive.</li>
+        <li>Xóa dữ liệu trên máy: xóa sách ngay trong ứng dụng, hoặc xóa dữ liệu trang web trong cài đặt trình duyệt
+          (trên iPhone: xóa ứng dụng khỏi màn hình chính).</li>
+      </ul>
+
+      <h2>6. Thay đổi chính sách</h2>
+      <p>Khi chính sách thay đổi, trang này sẽ được cập nhật cùng ngày cập nhật ở đầu trang.</p>
+
+      <h2>7. Liên hệ</h2>
+      <p>Mã nguồn của Kệ Nhật Ký công khai tại
+        <a href="https://github.com/hienkenchiku/THUONG-MEMORY">github.com/hienkenchiku/THUONG-MEMORY</a>.
+        Câu hỏi về quyền riêng tư, bạn gửi qua mục <a href="https://github.com/hienkenchiku/THUONG-MEMORY/issues">Issues</a> của kho mã này.</p>
+    </article>
+    <footer>Kệ Nhật Ký — miễn phí, dữ liệu là của bạn.</footer>
+  </main>
+</body>
+</html>

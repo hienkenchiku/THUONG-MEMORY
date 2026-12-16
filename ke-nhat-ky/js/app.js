@@ -783,7 +783,7 @@ function viewSettings() {
       ${sec('database', 'Dung lượng trên máy')}
       <div id="st-usage" class="muted">Đang tính…</div>
     </section>
-    <p class="about">${logoSVG()}<span>Kệ Nhật Ký — miễn phí, dữ liệu là của bạn.</span></p>
+    <p class="about">${logoSVG()}<span>Kệ Nhật Ký — miễn phí, dữ liệu là của bạn. · <a href="rieng-tu.html">Quyền riêng tư</a></span></p>
   </main>`;
 }
 

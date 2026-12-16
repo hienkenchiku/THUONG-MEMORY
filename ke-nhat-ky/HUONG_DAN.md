@@ -39,6 +39,8 @@ Google yêu cầu mỗi ứng dụng muốn truy cập Drive phải có một �
 và Google Drive API cũng không tính phí.
 
 1. Mở <https://console.cloud.google.com> → đăng nhập tài khoản Google của bạn.
+   *Nếu hiện “Google Cloud access blocked”: từ 29/6/2026 Google Cloud bắt buộc **Xác minh 2 bước**. Vào
+   <https://myaccount.google.com/security> → **Xác minh 2 bước** → **Bật**, đợi vài phút rồi mở lại Google Cloud.*
 2. Ở thanh trên cùng bấm chọn dự án → **New Project** → tên `Ke Nhat Ky` → **Create**. Chọn dự án vừa tạo.
 3. Vào **APIs & Services → Library** → tìm **Google Drive API** → **Enable**.
 4. Vào **Google Auth Platform** (tên cũ: *OAuth consent screen*) → **Get started**:
@@ -52,6 +54,10 @@ và Google Drive API cũng không tính phí.
 6. Mục **Audience**:
    - Cách đơn giản: bấm **Publish app** (chuyển sang *In production*). Vì chỉ dùng quyền `drive.file` (loại không nhạy cảm),
      Google thường không bắt thẩm định ứng dụng.
+     Nút này chỉ bấm được khi mục **Branding** đã có đủ (điền xong bấm **Save**):
+     *Application home page* = địa chỉ ứng dụng (ví dụ `https://TEN-GITHUB-CUA-BAN.github.io/ke-nhat-ky/`),
+     *Application privacy policy link* = địa chỉ đó thêm `rieng-tu.html` (trang chính sách quyền riêng tư có sẵn trong thư mục),
+     *Authorized domains* = `TEN-GITHUB-CUA-BAN.github.io`.
    - Hoặc để chế độ *Testing* và thêm email của bạn (và người thân dùng chung) vào **Test users**.
      Ở chế độ này Google có thể bắt cấp quyền lại sau mỗi 7 ngày.
 7. Mục **Clients** → **Create client** → *Application type* = **Web application** → *Name* = `Ke Nhat Ky web`:
@@ -138,7 +144,7 @@ Trên máy tính (Chrome / Edge): mở địa chỉ trên, bấm biểu tượng
 
 ## Cập nhật ứng dụng về sau
 
-Khi sửa mã nguồn: mở `sw.js`, tăng số phiên bản ở dòng `const VERSION = 'ke-nhat-ky-v2'` (ví dụ thành `v3`),
+Khi sửa mã nguồn: mở `sw.js`, tăng số phiên bản ở dòng `const VERSION = 'ke-nhat-ky-v3'` (ví dụ thành `v4`),
 rồi tải các tệp đã sửa lên GitHub. Lần mở tiếp theo, các máy sẽ nhận bản mới.
 
 ## Thử trên máy tính (không cần đưa lên mạng)
@@ -157,6 +163,7 @@ origins* và `http://localhost:8765/` vào *Authorized redirect URIs* (Bước 2
 | Tệp | Vai trò |
 |---|---|
 | `index.html` | Trang chính |
+| `rieng-tu.html` | Chính sách quyền riêng tư (Google cần đường dẫn này để cho Publish app) |
 | `config.js` | Nơi dán Google Client ID |
 | `css/style.css` | Giao diện kệ sách, trang giấy |
 | `js/app.js` | Toàn bộ giao diện và thao tác |

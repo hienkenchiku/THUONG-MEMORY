@@ -712,6 +712,7 @@ details.adv[open] summary .i { transform: rotate(90deg); }
 .steps { margin: 6px 0; padding-left: 22px; font-size: 14.5px; line-height: 1.85; }
 .about { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 24px 0 0; font-size: 13px; color: var(--ink-3); }
 .about .logo { width: 22px; height: 22px; }
+.about a { color: var(--ink-2); text-underline-offset: 3px; }
 
 /* ===== Ô nhập ===== */
 .fld { display: block; margin: 14px 0; }
