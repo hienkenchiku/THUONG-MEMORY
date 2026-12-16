@@ -1,0 +1,7 @@
+# Thiết lập riêng của từng máy — không đưa lên GitHub
+.claude/settings.local.json
+
+# Tệp rác của hệ điều hành
+Thumbs.db
+desktop.ini
+.DS_Store
