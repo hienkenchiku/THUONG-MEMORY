@@ -35,6 +35,7 @@ const UI = {
   sparkle: '<path d="M12 4c.7 4.6 3.4 7.3 8 8-4.6.7-7.3 3.4-8 8-.7-4.6-3.4-7.3-8-8 4.6-.7 7.3-3.4 8-8z"/>',
   backspace: '<path d="M10 5a2 2 0 0 0-1.34.52l-6.33 5.74a1 1 0 0 0 0 1.48l6.33 5.74A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/>',
   info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
 };
 
 // ---------- Biểu tượng cuốn sách (in nhũ vàng trên gáy và bìa) ----------
@@ -87,6 +88,7 @@ export const EMOJI_TO_EMBLEM = {
   '📕': 'book', '📗': 'book', '📘': 'book', '📙': 'book', '📓': 'book', '🙏': 'lotus', '✏️': 'nib', '📝': 'nib',
 };
 export const hasEmblem = k => !!EMB_PATH[k];
+export const emblemPaths = k => EMB_PATH[k] || EMB_PATH.book; // nét vẽ bên trong <svg viewBox="0 0 24 24"> (dùng khi xuất PDF)
 
 export function icon(name, cls = '') {
   return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${UI[name] || EMB_PATH[name] || ''}</svg>`;

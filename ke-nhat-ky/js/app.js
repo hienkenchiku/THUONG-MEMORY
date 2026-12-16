@@ -519,6 +519,7 @@ function tocHTML(book, list, cur) {
     <div class="ci-actions">
       <button class="btn primary book-btn" data-act="new-entry">${icon('pen')} Viết trang mới</button>
       <button class="btn ghost" data-act="edit-book">${icon('sliders')} Tùy chỉnh</button>
+      <button class="btn ghost" data-act="pdf-book" title="Xuất cuốn sách này ra tệp PDF">${icon('file')} Xuất PDF</button>
     </div>
   </div>
   <h3 class="toc-h"><span>Mục lục</span></h3>`;
@@ -756,6 +757,15 @@ function viewSettings() {
       <div class="btn-row">
         <button class="btn ghost" data-act="export">${icon('download')} Xuất tệp sao lưu</button>
         <button class="btn ghost" data-act="import">${icon('upload')} Nhập từ tệp sao lưu</button>
+      </div>
+    </section>
+
+    <section class="card">
+      ${sec('file', 'Xuất PDF')}
+      <p class="muted">Biến các cuốn nhật ký thành sách PDF — có bìa, mục lục bấm được, chữ, thơ và ảnh — để đọc trên máy, gửi người thân hoặc mang đi in.
+      Tệp được tạo ngay trên máy này, không gửi đi đâu.</p>
+      <div class="btn-row">
+        <button class="btn ghost" data-act="pdf">${icon('file')} Xuất PDF…</button>
       </div>
     </section>
 
@@ -1278,6 +1288,173 @@ async function downloadAllMedia() {
   fillUsage();
 }
 
+// ---------- Xuất PDF ----------
+// Mỗi cuốn nhật ký thành một cuốn sách PDF (bìa, mục lục, chữ, thơ, ảnh). Tạo ngay trên máy, không gửi dữ liệu đi đâu.
+const PDF_PREF = 'nk_pdf';
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function pdfPrefs() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PDF_PREF) || 'null'); } catch { /* */ }
+  p = p || {};
+  return { size: p.size === 'a4' ? 'a4' : 'a5', newPage: p.newPage !== false, print: !!p.print, small: !!p.small };
+}
+function shelfOrder() { // đúng thứ tự trên kệ: theo ngăn, trong ngăn theo ngày tạo
+  const t = b => (b.topic || '').trim() || UNCAT;
+  return liveBooks().sort((a, b) => (t(a) === UNCAT) - (t(b) === UNCAT) || t(a).localeCompare(t(b), 'vi') || (a.createdAt || 0) - (b.createdAt || 0));
+}
+function pdfBookModel(b) {
+  const c = safeColor(b.color), emb = emblemOf(b);
+  return {
+    id: b.id, title: b.title, topic: (b.topic || '').trim(), description: b.description || '',
+    font: FONTS.some(([v]) => v === b.font) ? b.font : 'hand',
+    color: c, tc: textColorFor(c), foil: foilFor(c), accent: accentOn(c, '#fdfaf4'),
+    emblem: emb || (b.emoji ? '' : 'book'), emoji: emb ? '' : (b.emoji || ''),
+    entries: entriesOf(b.id),
+  };
+}
+async function mediaForPdf(id) {
+  const meta = await db.get('media', id);
+  if (!meta || meta.deleted) return null;
+  const rec = await db.get('blobs', id);
+  let data = rec && rec.data;
+  if (!data && meta.driveId && drive.hasToken()) { // ảnh chỉ có trên Drive: tải về
+    try { data = await fetchBlob(meta); } catch (e) { console.warn('Không tải được ảnh từ Drive', e); }
+  }
+  return data ? { mime: meta.mime, data } : null;
+}
+function pdfName(books) {
+  const safe = s => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  return books.length === 1 ? `${safe(books[0].title) || 'Nhật ký'}.pdf` : `Kệ Nhật Ký – ${books.length} cuốn (${todayStr()}).pdf`;
+}
+
+function openPdfDialog(onlyId = null) {
+  const books = shelfOrder(), ios = isIOS(), pref = pdfPrefs();
+  const counts = new Map();
+  for (const e of S.entries) if (!e.deleted) counts.set(e.bookId, (counts.get(e.bookId) || 0) + 1);
+  const anyPages = books.some(b => counts.get(b.id));
+  const picked = b => (onlyId ? b.id === onlyId : (counts.get(b.id) || !anyPages));
+  const ctl = { aborted: false }; // đóng hộp thoại = hủy
+  let url = '', file = null, size = pref.size;
+  const sw = (id, on, text) => `<label class="switch"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span>${text}</span></label>`;
+  const m = modal(`
+    ${modalHead('Xuất PDF')}
+    <div class="pdf-setup">
+      <p class="pdf-intro muted">Mỗi cuốn nhật ký thành một cuốn sách PDF — có bìa, mục lục, chữ, thơ và ảnh — để đọc trên máy, gửi người thân hay mang đi in.</p>
+      <div class="pdf-sec-h"><span>Chọn sách</span>${books.length > 1 ? '<button type="button" class="link" id="pdf-all"></button>' : ''}</div>
+      ${books.length ? `<div class="pdf-books">${books.map(b => {
+        const n = counts.get(b.id) || 0, topic = (b.topic || '').trim();
+        return `<label class="pdf-book"><input type="checkbox" value="${esc(b.id)}" ${picked(b) ? 'checked' : ''}>
+          <span class="pdf-check" aria-hidden="true">${icon('check')}</span>${medal(b, 'pdf-emb')}
+          <span class="pdf-bt"><b>${esc(b.title)}</b><small>${n ? `${n} trang` : 'Còn trống'}${topic ? ` · ${esc(topic)}` : ''}</small></span></label>`;
+      }).join('')}</div>` : '<p class="muted">Chưa có cuốn sách nào trên kệ.</p>'}
+      <div class="pdf-sec-h"><span>Khổ giấy</span></div>
+      <div class="seg two" role="radiogroup" aria-label="Khổ giấy">${[['a5', 'A5', 'như cuốn sổ'], ['a4', 'A4', 'giấy in thường']].map(([v, l, s]) =>
+        `<button type="button" role="radio" aria-checked="${size === v}" class="${size === v ? 'on' : ''}" data-size="${v}"><b>${l}</b><small>${s}</small></button>`).join('')}</div>
+      ${sw('pdf-np', pref.newPage, 'Mỗi ngày bắt đầu một trang mới')}
+      ${sw('pdf-print', pref.print, 'Bản để in ở nhà — nền trắng, bìa không tô màu')}
+      ${sw('pdf-small', pref.small, 'Nén ảnh cho tệp nhẹ (dễ gửi qua Zalo, email)')}
+    </div>
+    <div class="pdf-run" hidden><div class="pdf-msg" role="status" aria-live="polite"></div><div class="pdf-bar"><i></i></div></div>
+    <div class="pdf-done" hidden>
+      <div class="pdf-file"><span class="sec-ic">${icon('file')}</span><div><b id="pdf-name"></b><small id="pdf-info"></small></div></div>
+      <p class="hint" id="pdf-warn" hidden></p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="pdf-back" hidden>${icon('back')} Chỉnh lại</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" id="pdf-close" data-close>Đóng</button>
+      <button type="button" class="btn ghost" id="pdf-open" hidden>Mở xem</button>
+      <button type="button" class="btn primary" id="pdf-go">${icon('file')} Tạo PDF</button>
+      <button type="button" class="btn primary" id="pdf-save" hidden></button>
+    </div>`, {
+    cls: 'pdf',
+    onClose: () => { ctl.aborted = true; if (url) setTimeout(() => URL.revokeObjectURL(url), 60000); },
+  });
+  const el = m.el, q = s => $(s, el);
+  const show = (sel, on) => { const x = q(sel); if (x) x.hidden = !on; };
+  const state = st => {
+    show('.pdf-setup', st === 'setup');
+    show('.pdf-run', st === 'run' || st === 'error');
+    show('.pdf-bar', st === 'run');
+    show('.pdf-done', st === 'done');
+    show('#pdf-go', st === 'setup');
+    show('#pdf-back', st === 'done' || st === 'error');
+    show('#pdf-save', st === 'done');
+    show('#pdf-open', st === 'done' && !ios);
+    q('#pdf-close').textContent = st === 'run' ? 'Hủy' : 'Đóng';
+  };
+
+  const boxes = $$('.pdf-books input', el);
+  const syncPick = () => {
+    const n = boxes.filter(b => b.checked).length;
+    if (q('#pdf-all')) q('#pdf-all').textContent = n === boxes.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả';
+    q('#pdf-go').disabled = !n;
+  };
+  boxes.forEach(b => b.addEventListener('change', syncPick));
+  if (q('#pdf-all')) q('#pdf-all').onclick = () => { const on = boxes.some(b => !b.checked); boxes.forEach(b => { b.checked = on; }); syncPick(); };
+  syncPick();
+  $$('[data-size]', el).forEach(btn => btn.addEventListener('click', () => {
+    size = btn.dataset.size;
+    $$('[data-size]', el).forEach(x => { const on = x === btn; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+  }));
+
+  const download = () => {
+    const a = document.createElement('a');
+    a.href = url; a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+  };
+  q('#pdf-save').onclick = async () => {
+    if (!file) return;
+    if (ios && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: file.name.replace(/\.pdf$/i, '') }); }
+      catch (e) { if (e.name !== 'AbortError') toast('Không chia sẻ được: ' + e.message); }
+      return;
+    }
+    download();
+  };
+  q('#pdf-open').onclick = () => { if (url) window.open(url, '_blank'); };
+  q('#pdf-back').onclick = () => state('setup');
+
+  q('#pdf-go').onclick = async () => {
+    const ids = boxes.filter(b => b.checked).map(b => b.value);
+    if (!ids.length) return;
+    const opts = { size, newPage: q('#pdf-np').checked, print: q('#pdf-print').checked, small: q('#pdf-small').checked };
+    localStorage.setItem(PDF_PREF, JSON.stringify(opts));
+    const msg = q('.pdf-msg'), bar = q('.pdf-bar i');
+    const progress = (f, t) => { bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; if (t) msg.textContent = t; };
+    msg.classList.remove('err');
+    progress(0, 'Đang chuẩn bị…');
+    state('run');
+    try {
+      await flushSave();
+      const { buildBooksPDF } = await import('./sach-pdf.js');
+      const chosen = books.filter(b => ids.includes(b.id));
+      const res = await buildBooksPDF(chosen.map(pdfBookModel), { ...opts, today: new Date(), loadMedia: mediaForPdf, progress, signal: ctl });
+      if (ctl.aborted) return;
+      const name = pdfName(chosen);
+      file = new File([res.blob], name, { type: 'application/pdf' });
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(file);
+      q('#pdf-name').textContent = name;
+      q('#pdf-info').textContent = `${res.pages} trang · ${fmtSize(file.size)}`;
+      const warn = [];
+      if (res.missing) warn.push(`${res.missing} ảnh chưa có trên máy này nên để khung trống — hãy kết nối Google Drive ở Cài đặt rồi tạo lại.`);
+      if (res.broken) warn.push(`${res.broken} ảnh không đọc được nên để khung trống.`);
+      q('#pdf-warn').textContent = warn.join(' ');
+      show('#pdf-warn', warn.length > 0);
+      q('#pdf-save').innerHTML = ios ? `${icon('share')} Lưu / Chia sẻ` : `${icon('download')} Tải về`;
+      state('done');
+      if (!ios) download(); // máy tính: tải về luôn
+    } catch (err) {
+      if (ctl.aborted || err.name === 'AbortError') return;
+      console.error(err);
+      msg.textContent = 'Chưa tạo được PDF: ' + (err.message || err);
+      msg.classList.add('err');
+      state('error');
+    }
+  };
+}
+
 // ================= Sửa trang =================
 let editDirty = false, saveTimer = null;
 function setSaveHint(t, busy = false) {
@@ -1490,6 +1667,8 @@ async function onClick(e) {
     case 'download-all': downloadAllMedia(); break;
     case 'export': exportBackup().catch(err => toast('Lỗi xuất tệp: ' + err.message)); break;
     case 'import': importBackup().catch(err => toast('Lỗi nhập tệp: ' + err.message)); break;
+    case 'pdf': openPdfDialog(); break;
+    case 'pdf-book': if (book) openPdfDialog(book.id); break;
     case 'set-pin': setPinFlow(); break;
     case 'remove-pin':
       if (await confirmDialog('Bỏ khóa mã PIN trên máy này?', 'Bỏ khóa')) { localStorage.removeItem('nk_pin'); render(); toast('Đã bỏ khóa'); }

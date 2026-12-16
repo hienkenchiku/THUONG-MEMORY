@@ -751,6 +751,36 @@ details.adv[open] summary .i { transform: rotate(90deg); }
 .confirm-msg { margin: 4px 0; font-size: 16px; line-height: 1.6; }
 .confirm-msg small { color: var(--ink-3); }
 
+/* ===== Xuất PDF ===== */
+.modal.pdf { width: min(540px, 100%); }
+.modal.pdf [hidden] { display: none !important; }
+.pdf-intro { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.pdf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; margin: 16px 0 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.pdf-books { display: flex; flex-direction: column; gap: 2px; max-height: min(290px, 38vh); overflow-y: auto; overscroll-behavior: contain; padding: 4px; border-radius: 16px; background: var(--chip); }
+.pdf-book { position: relative; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 10px; border-radius: 12px; cursor: pointer; transition: background .15s; }
+.pdf-book:hover { background: var(--chip-2); }
+.pdf-book input { position: absolute; opacity: 0; pointer-events: none; }
+.pdf-check { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: transparent; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: background .15s, color .15s, box-shadow .15s; }
+.pdf-check .i { width: 15px; height: 15px; stroke-width: 2.6; }
+.pdf-book input:checked + .pdf-check { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.pdf-book input:focus-visible + .pdf-check { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pdf-emb { width: 36px; height: 36px; font-size: 16px; box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 2.8px var(--foil); }
+.pdf-bt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pdf-bt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.pdf-bt small { font-size: 12.5px; color: var(--ink-3); }
+.seg.two { grid-template-columns: 1fr 1fr; }
+.seg button small { font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
+.pdf-run { margin: 10px 0 2px; }
+.pdf-msg { margin-bottom: 10px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.pdf-msg.err { color: var(--danger); }
+.pdf-bar { height: 8px; overflow: hidden; border-radius: 99px; background: var(--chip-2); }
+.pdf-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+.pdf-file { display: flex; align-items: center; gap: 12px; margin: 6px 0 2px; padding: 12px 14px; border-radius: 16px; background: var(--chip); }
+.pdf-file > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pdf-file b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.pdf-file small { font-size: 12.5px; color: var(--ink-3); }
+@media (max-width: 600px) { #pdf-save { flex: 1 1 100%; } }
+
 .bg-lightbox { background: rgba(12, 9, 6, .9); }
 .modal.lightbox { position: relative; width: auto; max-width: 100%; padding: 0; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 12px; background: transparent; box-shadow: none; }
 .modal.lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }

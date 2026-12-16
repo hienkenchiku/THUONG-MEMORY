@@ -21,7 +21,7 @@ Mỗi trang có thể chứa **chữ viết, bài thơ, ảnh, ghi âm và tệp
    *(Chỉ mã nguồn ứng dụng là công khai. Nhật ký của bạn **không** nằm ở đây — chúng nằm trên máy bạn và trong Google Drive của bạn.)*
 3. Trong trang repository vừa tạo, bấm **uploading an existing file**, rồi **kéo thả toàn bộ nội dung bên trong**
    thư mục `ke-nhat-ky` (gồm `index.html`, `config.js`, `sw.js`, `manifest.webmanifest`, `HUONG_DAN.md` và các thư mục
-   `css`, `js`, `icons`) → bấm **Commit changes**.
+   `css`, `js`, `icons`, `fonts`) → bấm **Commit changes**.
    *Lưu ý: kéo các tệp bên trong, để `index.html` nằm ngay ở gốc repository.*
 4. Vào **Settings → Pages** → mục *Build and deployment*: **Source = Deploy from a branch**, **Branch = main**, thư mục **/(root)** → **Save**.
 5. Đợi 1–2 phút, trang Pages hiện địa chỉ dạng:
@@ -109,6 +109,7 @@ Trên máy tính (Chrome / Edge): mở địa chỉ trên, bấm biểu tượng
 | Giao diện sáng / tối | Cài đặt → **Giao diện**: *Tự động* (theo chế độ sáng / tối của điện thoại), *Sáng* hoặc *Tối*. Chế độ tối dùng trang giấy sẫm, chữ sáng, có ngọn nến thắp trên kệ. |
 | Khóa | Cài đặt → **Đặt mã PIN** (4–6 số). Rời ứng dụng quá 1 phút sẽ phải nhập lại. |
 | Sao lưu bằng tệp | Cài đặt → **Xuất tệp sao lưu** (gồm cả ảnh, âm thanh) / **Nhập từ tệp sao lưu**. |
+| Xuất PDF | Trong cuốn sách: nút **Xuất PDF** dưới tên sách. Muốn gộp nhiều cuốn vào một tệp: Cài đặt → **Xuất PDF…** rồi tích các cuốn cần xuất. Mỗi cuốn thành một cuốn sách PDF: bìa màu, trang đề tựa, **mục lục bấm được**, rồi từng trang nhật ký với chữ, thơ, ảnh polaroid. Chọn khổ **A5** (như cuốn sổ) hoặc **A4**; có thể chọn *bản để in ở nhà* (nền trắng, đỡ tốn mực) và *nén ảnh* cho tệp nhẹ để gửi qua Zalo, email. Âm thanh không phát được trong PDF nên chỉ hiện tên và độ dài. Trên iPhone: tạo xong bấm **Lưu / Chia sẻ** → *Lưu vào Tệp*, *In*, gửi Zalo…; trên máy tính tệp tự tải về. Tệp được tạo ngay trên máy, không gửi đi đâu; lần đầu cần mạng để tải phông chữ (khoảng 1 MB), sau đó xuất được cả khi không có mạng. |
 
 ---
 
@@ -144,7 +145,7 @@ Trên máy tính (Chrome / Edge): mở địa chỉ trên, bấm biểu tượng
 
 ## Cập nhật ứng dụng về sau
 
-Khi sửa mã nguồn: mở `sw.js`, tăng số phiên bản ở dòng `const VERSION = 'ke-nhat-ky-v3'` (ví dụ thành `v4`),
+Khi sửa mã nguồn: mở `sw.js`, tăng số phiên bản ở dòng `const VERSION = 'ke-nhat-ky-v4'` (ví dụ thành `v5`),
 rồi tải các tệp đã sửa lên GitHub. Lần mở tiếp theo, các máy sẽ nhận bản mới.
 
 ## Thử trên máy tính (không cần đưa lên mạng)
@@ -171,5 +172,8 @@ origins* và `http://localhost:8765/` vào *Authorized redirect URIs* (Bước 2
 | `js/db.js` | Lưu dữ liệu trên máy (IndexedDB) |
 | `js/drive.js` | Đăng nhập Google, gọi Google Drive API |
 | `js/sync.js` | Gộp và đồng bộ dữ liệu với Drive |
+| `js/sach-pdf.js` | Dàn trang cuốn nhật ký thành sách PDF (bìa, mục lục, chữ, thơ, ảnh) |
+| `js/pdf.js` | Tạo tệp PDF ngay trong trình duyệt (nhúng phông chữ, ảnh, liên kết), không cần thư viện hay máy chủ |
+| `fonts/` | Phông chữ nhúng vào PDF (Be Vietnam Pro, Lora, Patrick Hand, Playfair Display — giấy phép SIL OFL, xem các tệp `OFL-*.txt`) |
 | `sw.js` | Cho phép mở ứng dụng khi không có mạng |
 | `manifest.webmanifest`, `icons/` | Tên, biểu tượng khi cài lên màn hình chính |
